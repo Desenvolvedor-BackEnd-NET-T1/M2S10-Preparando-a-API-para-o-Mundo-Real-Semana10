@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="PizzariaByte.Api/PizzariaByte.Api.csproj" />
+  <Project Path="PizzariaByte.Exemplos/PizzariaByte.Exemplos.csproj" />
+  <Project Path="PizzariaByte.MotoByte/PizzariaByte.MotoByte.csproj" />
+  <Project Path="PizzariaByte.Regras/PizzariaByte.Regras.csproj" />
+  <Project Path="PizzariaByte.Testes/PizzariaByte.Testes.csproj" />
+</Solution>

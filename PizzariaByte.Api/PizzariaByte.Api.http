@@ -1,0 +1,41 @@
+@api = http://localhost:5212
+
+### S10, aula 1. A loja e o ambiente
+GET {{api}}/api/loja
+
+### Pronto: MotoByte ligada, Healthy; desligada, Degraded;
+### em manutenção (Loja:EmManutencao = true), Unhealthy e 503
+GET {{api}}/health/pronto
+
+### Vivo: só confere que a API responde
+GET {{api}}/health/vivo
+
+### S08. Item que existe: 200
+GET {{api}}/api/cardapio/calabresa
+
+### Item que não existe: 404 com a mensagem
+GET {{api}}/api/cardapio/calabreza
+
+### Pedido certo: 200 com o total (95.20)
+POST {{api}}/api/pedidos
+Content-Type: application/json
+
+{ "itens": ["calabresa", "calabresa", "refri"], "cupom": "BYTE10", "ehEntrega": true, "hora": 20 }
+
+### Item que não existe: 400 com a mensagem
+POST {{api}}/api/pedidos
+Content-Type: application/json
+
+{ "itens": ["Calabreza"], "cupom": "", "ehEntrega": false, "hora": 20 }
+
+### Pedido vazio: 400 com a mensagem
+POST {{api}}/api/pedidos
+Content-Type: application/json
+
+{ "itens": [], "cupom": "", "ehEntrega": false, "hora": 20 }
+
+### Sem tratamento: a exceção escapa e a API responde 500
+POST {{api}}/api/pedidos/sem-tratamento
+Content-Type: application/json
+
+{ "itens": ["Calabreza"], "cupom": "", "ehEntrega": false, "hora": 20 }
