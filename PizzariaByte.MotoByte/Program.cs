@@ -8,6 +8,10 @@
 //                   POST api/cotacoes          (aula 2)
 //                   GET  api/status/lento      (aula 1, timeout)
 //                   GET  ws/{cep}/json/        (cópia do ViaCEP para usar sem internet)
+// S10, aula 2. Simulação (seção Simulacao do appsettings, ou na linha de comando):
+//   --Simulacao:AtrasoMs=800   cada consulta de frete ou CEP demora
+//   --Simulacao:Instavel=true  duas de cada três consultas respondem 503
+//   --Simulacao:Reajuste=10    o frete sobe 10%
 // Token (OAuth):    POST oauth/token           (aula 3, client credentials)
 // Rotas protegidas: GET  api/entregas, GET api/entregas/{codigo}, POST api/entregas
 using System.IdentityModel.Tokens.Jwt;
@@ -56,6 +60,32 @@ builder.Services.AddSingleton<Entregas>();
 
 var app = builder.Build();
 
+// S10, aula 2. Simulação de uma API externa de verdade: demora, às vezes
+// falha. Cada consulta aparece no terminal, para ver quantas chegaram.
+int atrasoMs = app.Configuration.GetValue("Simulacao:AtrasoMs", 0);
+bool instavel = app.Configuration.GetValue("Simulacao:Instavel", false);
+decimal reajuste = app.Configuration.GetValue("Simulacao:Reajuste", 0m);
+int chamadas = 0;
+app.Use(async (contexto, proximo) =>
+{
+    string caminho = contexto.Request.Path.Value ?? "";
+    if (!caminho.StartsWith("/api/frete") && !caminho.StartsWith("/ws/"))
+    {
+        await proximo();
+        return;
+    }
+    int numero = Interlocked.Increment(ref chamadas);
+    await Task.Delay(atrasoMs);
+    if (instavel && numero % 3 != 0)
+    {
+        contexto.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        Console.WriteLine($"[MotoByte] consulta {numero}: {caminho} -> 503 (instavel)");
+        return;
+    }
+    await proximo();
+    Console.WriteLine($"[MotoByte] consulta {numero}: {caminho} -> {contexto.Response.StatusCode}");
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -66,6 +96,8 @@ app.MapGet("/", () => "MotoByte no ar. Veja as rotas no README do projeto.");
 app.MapGet("/api/frete/{cep}", (string cep) =>
 {
     Frete? frete = Tabela.Calcular(cep, pizzas: 1);
+    if (frete is not null && reajuste != 0)
+        frete = frete with { ValorFrete = Math.Round(frete.ValorFrete * (1 + reajuste / 100), 2) };
     return frete is null
         ? Results.NotFound(new { mensagem = "CEP fora da área de entrega" })
         : Results.Ok(frete);

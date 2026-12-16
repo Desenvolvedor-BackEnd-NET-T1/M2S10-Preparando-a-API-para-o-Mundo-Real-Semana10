@@ -16,11 +16,14 @@ dotnet run --launch-profile producao        # a mesma API, em Production
 cd PizzariaByte.Exemplos
 dotnet run -- leitura                       # ler a configuração direto, pela chave
 dotnet run -- log                           # interpolação x log estruturado
+dotnet run -- tentar                        # tentar de novo, feito à mão
 ```
 
 As requisições da aula estão em `PizzariaByte.Api/PizzariaByte.Api.http`.
 
 ## Aula 1: configuração e monitoramento
+
+Já resolvida nesta pasta (miniatividades e desafio).
 
 **Miniatividade de configuração.** No `launchSettings.json`, perfil `http`, acrescente
 `"Loja__Nome": "Pizzaria Byte Centro"` em `environmentVariables`. Rode com
@@ -37,3 +40,26 @@ item que não existe com um modelo `{Item}` e escolha o nível (justifique).
 2. Registre o health check do parceiro (HttpClient de 2 segundos) e o seu.
 3. Mapeie `/health/vivo` e `/health/pronto`. Quais verificações entram em cada um?
 4. Mostre os três estados: tudo ligado, MotoByte desligada e `dotnet run -- --Loja:EmManutencao=true`.
+
+## Aula 2: cache, limite de requisições e resiliência
+
+Pacote novo: `Microsoft.Extensions.Http.Resilience` (o `dotnet build` baixa, precisa de internet).
+A MotoByte agora simula um parceiro lento (800 ms por consulta) e aceita
+`--Simulacao:Instavel=true` (duas de cada três consultas dão erro) e `--Simulacao:Reajuste=10`.
+
+**Miniatividade de cache.** Consulte o frete do CEP 88010000 e depois o do 88058000. O que veio?
+Encontre o defeito no `FreteService` (comentário `MINIATIVIDADE DE CACHE`) e corrija.
+
+**Miniatividade de limite.** Siga os comentários `MINIATIVIDADE DE LIMITE`:
+
+1. Na seção `Limites` do `appsettings.json`, crie `FretesPorJanela` (e a propriedade no
+   `LimitesOpcoes`). Escolha o número e justifique.
+2. Crie a política `"frete"` no `Program.cs` e use no `FreteController`.
+3. Antes de testar: qual requisição recebe o primeiro 429?
+
+**Desafio.** A consulta de CEP resiliente (comentários `DESAFIO` no `Program.cs`, no
+`CepService` e no `CepController`):
+
+1. O mesmo CEP não vai à MotoByte de novo durante a validade, e a validade vem do appsettings.
+2. Com a MotoByte instável (`--Simulacao:Instavel=true`), a consulta responde 200.
+3. Com a MotoByte desligada, o cliente recebe uma resposta clara, nunca 500, e o log registra.

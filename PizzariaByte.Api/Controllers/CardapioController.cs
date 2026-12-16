@@ -8,8 +8,13 @@ namespace PizzariaByte.Api.Controllers;
 [Route("api/[controller]")]
 public class CardapioController : ControllerBase
 {
-    // MINIATIVIDADE DE LOG. Receba um
-    // ILogger<CardapioController> pelo construtor.
+    readonly ILogger<CardapioController> _log;
+
+    public CardapioController(
+        ILogger<CardapioController> log)
+    {
+        _log = log;
+    }
 
     // GET api/cardapio/calabresa
     [HttpGet("{item}")]
@@ -17,8 +22,11 @@ public class CardapioController : ControllerBase
     {
         if (!Cardapio.Existe(item))
         {
-            // MINIATIVIDADE DE LOG. Registre que o item
-            // não existe, com o {Item}. Qual nível? Por quê?
+            // S10, aula 1. Resposta da prática. O
+            // cliente digitar errado é esperado:
+            // Information, e não Warning.
+            _log.LogInformation(
+                "Item fora do cardápio: {Item}", item);
             return NotFound(new
             {
                 erro = $"Item não existe no cardápio: {item}"

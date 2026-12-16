@@ -1,5 +1,24 @@
 @api = http://localhost:5212
 
+### S10, aula 2. Frete: a primeira demora (vai à MotoByte),
+### as seguintes vêm do cache
+GET {{api}}/api/frete/88010000
+
+### Sem cache: sempre vai à MotoByte
+GET {{api}}/api/frete/88010000/sem-cache
+
+### Fora da área de entrega: 404
+GET {{api}}/api/frete/01001000
+
+### Desafio: o endereço de um CEP
+GET {{api}}/api/cep/88010000
+
+### Desafio: CEP que não existe: 404
+GET {{api}}/api/cep/88099999
+
+### Limite: rode o pedido certo (mais abaixo) 6 vezes
+### em 10 segundos. O 6º recebe 429.
+
 ### S10, aula 1. A loja e o ambiente
 GET {{api}}/api/loja
 

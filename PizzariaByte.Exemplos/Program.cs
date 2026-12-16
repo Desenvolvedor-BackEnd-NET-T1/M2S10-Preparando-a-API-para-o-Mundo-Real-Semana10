@@ -4,6 +4,7 @@ var exemplos = new Dictionary<string, Action<string[]>>
 {
     ["leitura"] = E01_LeituraDireta.Rodar,
     ["log"] = E02_LogEstruturado.Rodar,
+    ["tentar"] = E03_TentarDeNovo.Rodar,
 };
 
 if (args.Length == 0 || !exemplos.ContainsKey(args[0]))

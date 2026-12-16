@@ -1,0 +1,11 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace PizzariaByte.Api.Opcoes;
+
+// S10, aula 2. Quanto tempo cada resposta fica
+// guardada na memória (seção Cache do appsettings).
+public class CacheOpcoes
+{
+    [Range(1, 60)]
+    public int FreteMinutos { get; set; }
+}

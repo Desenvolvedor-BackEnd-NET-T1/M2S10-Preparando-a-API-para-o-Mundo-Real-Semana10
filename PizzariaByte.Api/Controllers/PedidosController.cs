@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PizzariaByte.Regras;
 
 namespace PizzariaByte.Api.Controllers;
@@ -35,7 +36,9 @@ public class PedidosController : ControllerBase
     }
 
     // POST api/pedidos
+    // S10, aula 2. No máximo N pedidos por janela.
     [HttpPost]
+    [EnableRateLimiting("pedidos")]
     public IActionResult Fechar(Pedido pedido)
     {
         _log.LogDebug(

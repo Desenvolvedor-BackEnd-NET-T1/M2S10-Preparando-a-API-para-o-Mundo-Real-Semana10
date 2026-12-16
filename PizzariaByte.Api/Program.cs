@@ -1,7 +1,9 @@
 // A API da Pizzaria Byte. Swagger em /swagger
 // (só no ambiente de desenvolvimento).
+using Microsoft.AspNetCore.RateLimiting;
 using PizzariaByte.Api.Opcoes;
 using PizzariaByte.Api.Saude;
+using PizzariaByte.Api.Servicos;
 using PizzariaByte.Regras;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,9 +26,48 @@ builder.Services.AddOptions<ParceiroOpcoes>()
 if (!builder.Environment.IsDevelopment())
     builder.Logging.AddJsonConsole();
 
-// DESAFIO. Registre aqui as verificações de saúde:
-// o HttpClient do ParceiroHealthCheck (2 segundos),
-// o "parceiro" e a sua verificação de manutenção.
+// S10, aula 1. Verificações de saúde. O parceiro
+// tem 2 segundos para responder.
+builder.Services.AddHttpClient<ParceiroHealthCheck>(
+    http => http.Timeout = TimeSpan.FromSeconds(2));
+builder.Services.AddHealthChecks()
+    .AddCheck<ParceiroHealthCheck>("parceiro")
+    .AddCheck<ManutencaoHealthCheck>("manutencao");
+
+// S10, aula 2. Cache: guarda respostas na memória
+// da própria API, pelo tempo da seção Cache.
+builder.Services.AddMemoryCache();
+builder.Services.AddOptions<CacheOpcoes>()
+    .BindConfiguration("Cache")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+// S10, aula 2. Quem chama a MotoByte, com as
+// estratégias de resiliência (Servicos/).
+builder.Services.AddHttpClient<FreteService>()
+    .AddResilienceHandler("frete",
+        ResilienciaDaMotoByte.Configurar);
+// DESAFIO. A consulta de CEP também precisa
+// aguentar a MotoByte instável.
+builder.Services.AddHttpClient<CepService>();
+
+// S10, aula 2. Limite de requisições: cada política
+// aceita N pedidos por janela; o resto recebe 429.
+LimitesOpcoes limites = builder.Configuration
+    .GetSection("Limites").Get<LimitesOpcoes>();
+builder.Services.AddRateLimiter(opcoes =>
+{
+    opcoes.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+    opcoes.AddFixedWindowLimiter("pedidos", janela =>
+    {
+        janela.PermitLimit = limites.PedidosPorJanela;
+        janela.Window =
+            TimeSpan.FromSeconds(limites.JanelaSegundos);
+    });
+    // MINIATIVIDADE DE LIMITE. Crie a política
+    // "frete", com o número vindo do appsettings.
+});
 
 // S09. Um contador para a API toda (só para a aula).
 builder.Services.AddSingleton<ContadorDePedidos>();
@@ -52,9 +93,21 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// S10, aula 2. Antes dos controllers: confere o
+// limite de quem tem [EnableRateLimiting].
+app.UseRateLimiter();
+
 app.MapControllers();
 
-// DESAFIO. Mapeie /health/vivo e /health/pronto.
-// Decida: quais verificações entram em cada um?
+// S10, aula 1. Vivo: a API responde (não roda
+// nenhuma verificação). Pronto: roda todas.
+app.MapHealthChecks("/health/vivo", new()
+{
+    Predicate = _ => false,
+});
+app.MapHealthChecks("/health/pronto", new()
+{
+    ResponseWriter = RespostaDaSaude.Escrever,
+});
 
 app.Run();
