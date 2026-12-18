@@ -1,0 +1,36 @@
+# S10, aula 3. Integração contínua: a cada envio
+# (push) para a main, ou pull request, o GitHub
+# compila, roda os testes e publica a API.
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  compilar-e-testar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Compilar
+        run: dotnet build PizzariaByte.slnx
+
+      # MINIATIVIDADE DE CI. Falta um passo aqui.
+
+      - name: Publicar a API
+        run: dotnet publish PizzariaByte.Api -c Release -o publicado
+
+      - name: Guardar a API publicada
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-publicada
+          path: publicado

@@ -4,4 +4,5 @@
   <Project Path="PizzariaByte.MotoByte/PizzariaByte.MotoByte.csproj" />
   <Project Path="PizzariaByte.Regras/PizzariaByte.Regras.csproj" />
   <Project Path="PizzariaByte.Testes/PizzariaByte.Testes.csproj" />
+  <Project Path="PizzariaByte.TestesIntegracao/PizzariaByte.TestesIntegracao.csproj" />
 </Solution>

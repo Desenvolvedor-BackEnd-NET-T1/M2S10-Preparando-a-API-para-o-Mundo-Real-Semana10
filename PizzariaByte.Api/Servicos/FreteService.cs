@@ -64,10 +64,8 @@ public class FreteService
     async Task<CotacaoDeFrete> BuscarComCacheAsync(
         string cep)
     {
-        // MINIATIVIDADE DE CACHE. Algo está errado
-        // aqui. Consulte dois CEPs diferentes.
         return await _cache.GetOrCreateAsync(
-            "frete", async item =>
+            $"frete:{cep}", async item =>
             {
                 item.AbsoluteExpirationRelativeToNow =
                     TimeSpan.FromMinutes(_tempos.FreteMinutos);

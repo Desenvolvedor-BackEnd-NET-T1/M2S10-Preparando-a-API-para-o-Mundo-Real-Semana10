@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PizzariaByte.Api.Modelos;
 using PizzariaByte.Api.Servicos;
+using Polly;
 
 namespace PizzariaByte.Api.Controllers;
 
@@ -23,13 +24,35 @@ public class CepController : ControllerBase
     [HttpGet("{cep}")]
     public async Task<IActionResult> Buscar(string cep)
     {
-        // DESAFIO. E se a MotoByte não responder?
-        Endereco endereco = await _cep.BuscarAsync(cep);
-        if (endereco == null)
-            return NotFound(new
-            {
-                erro = $"CEP não encontrado: {cep}"
-            });
-        return Ok(endereco);
+        try
+        {
+            Endereco endereco = await _cep.BuscarAsync(cep);
+            if (endereco == null)
+                return NotFound(new
+                {
+                    erro = $"CEP não encontrado: {cep}"
+                });
+            return Ok(endereco);
+        }
+        catch (HttpRequestException erro)
+        {
+            return SemConsulta(cep, erro);
+        }
+        catch (ExecutionRejectedException erro)
+        {
+            return SemConsulta(cep, erro);
+        }
+    }
+
+    // Plano B: o cliente digita o endereço
+    IActionResult SemConsulta(string cep, Exception erro)
+    {
+        _log.LogWarning(erro,
+            "Consulta de CEP indisponível: {Cep}", cep);
+        return StatusCode(503, new
+        {
+            erro = "Consulta de CEP indisponível. " +
+                   "Digite o endereço completo."
+        });
     }
 }

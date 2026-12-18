@@ -18,8 +18,9 @@ public class FreteController : ControllerBase
     }
 
     // GET api/frete/88010000
-    // MINIATIVIDADE DE LIMITE. Use a política "frete"
+    // Resposta da miniatividade: a política "frete"
     [HttpGet("{cep}")]
+    [EnableRateLimiting("frete")]
     public async Task<IActionResult> Cotar(string cep)
     {
         CotacaoDeFrete cotacao =

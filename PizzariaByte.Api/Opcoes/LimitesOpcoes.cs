@@ -6,4 +6,5 @@ public class LimitesOpcoes
 {
     public int JanelaSegundos { get; set; }
     public int PedidosPorJanela { get; set; }
+    public int FretesPorJanela { get; set; }
 }

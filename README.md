@@ -5,6 +5,7 @@ parceiro de entregas, da semana 05) de volta e um projeto Exemplos novo.
 
 ```
 dotnet build PizzariaByte.slnx
+dotnet test PizzariaByte.slnx               # testes de unidade e de integração
 
 cd PizzariaByte.MotoByte
 dotnet run                                  # o parceiro, em http://localhost:5300
@@ -43,6 +44,8 @@ item que não existe com um modelo `{Item}` e escolha o nível (justifique).
 
 ## Aula 2: cache, limite de requisições e resiliência
 
+Já resolvida nesta pasta (miniatividades e desafio).
+
 Pacote novo: `Microsoft.Extensions.Http.Resilience` (o `dotnet build` baixa, precisa de internet).
 A MotoByte agora simula um parceiro lento (800 ms por consulta) e aceita
 `--Simulacao:Instavel=true` (duas de cada três consultas dão erro) e `--Simulacao:Reajuste=10`.
@@ -63,3 +66,25 @@ Encontre o defeito no `FreteService` (comentário `MINIATIVIDADE DE CACHE`) e co
 1. O mesmo CEP não vai à MotoByte de novo durante a validade, e a validade vem do appsettings.
 2. Com a MotoByte instável (`--Simulacao:Instavel=true`), a consulta responde 200.
 3. Com a MotoByte desligada, o cliente recebe uma resposta clara, nunca 500, e o log registra.
+
+## Aula 3: testes de integração, CI e entrega
+
+Projeto novo: `PizzariaByte.TestesIntegracao`, com o pacote `Microsoft.AspNetCore.Mvc.Testing`
+10.0.13. Os testes sobem a API de verdade, com uma MotoByte falsa no lugar da real (não precisa
+deixar a MotoByte rodando).
+
+**Miniatividade de teste.** Abra o `LimiteApiTestes.cs` (comentário `MINIATIVIDADE DE TESTE`).
+Antes de escrever: quantos pedidos o teste manda, e qual status cada um deve receber? Escreva o
+teste, tire o `Skip` e rode `dotnet test`.
+
+**Miniatividade de CI.** Clique em **Use this template** e crie o seu repositório (público). No
+seu repositório, edite o `.github/workflows/ci.yml` pelo GitHub: falta um passo (comentário
+`MINIATIVIDADE DE CI`). Na aba Actions, confira o verde, quebre um teste de propósito e veja o
+vermelho.
+
+**Desafio.** Os testes da consulta de CEP, no `CepApiTestes.cs` (comentário `DESAFIO`). Use o
+`FreteApiTestes` como modelo:
+
+1. MotoByte ligada: o `GET api/cep/88010000` traz o logradouro que a MotoByte falsa devolve.
+2. MotoByte instável: a consulta responde 200. Quantas vezes a API chamou a MotoByte?
+3. MotoByte desligada: a consulta responde o status que decidimos na aula 2.

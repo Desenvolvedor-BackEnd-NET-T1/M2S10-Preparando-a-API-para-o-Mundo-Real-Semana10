@@ -47,9 +47,9 @@ builder.Services.AddOptions<CacheOpcoes>()
 builder.Services.AddHttpClient<FreteService>()
     .AddResilienceHandler("frete",
         ResilienciaDaMotoByte.Configurar);
-// DESAFIO. A consulta de CEP também precisa
-// aguentar a MotoByte instável.
-builder.Services.AddHttpClient<CepService>();
+builder.Services.AddHttpClient<CepService>()
+    .AddResilienceHandler("cep",
+        ResilienciaDaMotoByte.Configurar);
 
 // S10, aula 2. Limite de requisições: cada política
 // aceita N pedidos por janela; o resto recebe 429.
@@ -65,8 +65,13 @@ builder.Services.AddRateLimiter(opcoes =>
         janela.Window =
             TimeSpan.FromSeconds(limites.JanelaSegundos);
     });
-    // MINIATIVIDADE DE LIMITE. Crie a política
-    // "frete", com o número vindo do appsettings.
+    // Resposta da miniatividade
+    opcoes.AddFixedWindowLimiter("frete", janela =>
+    {
+        janela.PermitLimit = limites.FretesPorJanela;
+        janela.Window =
+            TimeSpan.FromSeconds(limites.JanelaSegundos);
+    });
 });
 
 // S09. Um contador para a API toda (só para a aula).
@@ -111,3 +116,7 @@ app.MapHealthChecks("/health/pronto", new()
 });
 
 app.Run();
+
+// S10, aula 3. Deixa os testes de integração
+// enxergarem o Program (WebApplicationFactory).
+public partial class Program { }

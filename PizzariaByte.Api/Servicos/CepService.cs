@@ -30,10 +30,15 @@ public class CepService
     }
 
     // Devolve null se o CEP não existir
-    // DESAFIO. Guarde o endereço no cache.
     public async Task<Endereco> BuscarAsync(string cep)
     {
-        return await BuscarNaMotoByteAsync(cep);
+        return await _cache.GetOrCreateAsync(
+            $"cep:{cep}", async item =>
+            {
+                item.AbsoluteExpirationRelativeToNow =
+                    TimeSpan.FromMinutes(_tempos.CepMinutos);
+                return await BuscarNaMotoByteAsync(cep);
+            });
     }
 
     async Task<Endereco> BuscarNaMotoByteAsync(string cep)

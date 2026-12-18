@@ -8,4 +8,8 @@ public class CacheOpcoes
 {
     [Range(1, 60)]
     public int FreteMinutos { get; set; }
+
+    // Desafio: o endereço de um CEP quase não muda
+    [Range(1, 1440)]
+    public int CepMinutos { get; set; }
 }
